@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, changeQuantite, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -52,7 +52,7 @@ function creerCarte(produit: Produit): HTMLElement {
     bouton.textContent = "Stock atteint";
     bouton.disabled = true;
   } else {
-    stock.textContent = reste <= 3 ? "Plus que" + reste  + "disponible(s)" : "En stock : " + reste;
+    stock.textContent = reste <= 3 ? "Plus que " + reste  + " disponible(s)" : "En stock : " + reste;
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficherPanier();
@@ -85,7 +85,23 @@ function afficherCatalogue(): void {
 // 4. Le panier
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const moins = document.createElement("button");
+  moins.type = "button";
+  moins.textContent = "-";
+  moins.addEventListener("click", () => {
+    panier = changeQuantite(panier, ligne.produit.id, -1);
+    afficherPanier();
+  });
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "+";
+  plus.disabled = ligne.quantite >= ligne.produit.stock;
+  plus.addEventListener("click", () => {
+    panier = changeQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+  });
 
   const retirer = document.createElement("button");
   retirer.type = "button";
@@ -95,7 +111,8 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherPanier();
   });
 
-  li.append(retirer);
+  const texte = " " + ligne.produit.nom + " : " + formatPrix(ligne.produit.prix * ligne.quantite) + " ";
+  li.append(moins, " " + ligne.quantite + " ", plus, texte, retirer);
   return li;
 }
 
@@ -103,9 +120,9 @@ function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
-   messageVide.hidden = panier.length > 0;
-    boutonVider.disabled = panier.length === 0;
-    afficherCatalogue();
+  messageVide.hidden = panier.length > 0;
+  boutonVider.disabled = panier.length === 0;
+  afficherCatalogue();
 }
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie

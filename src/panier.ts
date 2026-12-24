@@ -27,3 +27,13 @@ export function totalPanier(panier: LignePanier[]): number {
 export function quantiteDans(panier:LignePanier[], idProduit: number): number {
   return panier.find((l) => l.produit.id === idProduit)?.quantite ?? 0;
 }
+export function changeQuantite(panier: LignePanier[], idProduit: number, ecart: number): LignePanier[] {
+  return panier
+   .map((l) =>
+    l.produit.id === idProduit
+      ? { ...l, quantite: Math.min(l.quantite + ecart, l.produit.stock) }
+      : l,
+  )
+  .filter((l) => l.quantite > 0);
+   
+}
