@@ -27,7 +27,7 @@
             <option value="aucun">Ordre du catalogue</option>
             <option value="prix-croissant">prix-croissant</option>
             <option value="prix-decroissant">prix-decroissant</option>
-            <option value="nom">Nom (A à Z)</option>
+            <option value="om">Nom (A à Z)</option>
           </select>
         </div>
         <div id="catalogue" class="grille"></div>
@@ -37,7 +37,16 @@
         <h2>Mon panier</h2>
         <p id="panier-vide">Votre panier est vide</p>
         <ul id="lignes-panier"></ul>
-        <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+        <form id="form-promo">
+          <label for="code-promo">Code promo</label>
+          <input id="code-promo" type="text">
+          <button type="submit">Appliquer</button>
+        </form>
+        <p id="message-promo"></p>
+        <p>Sous-total: <span id="sous-total">0 F CFA</span></p>
+        <p>Remise: <span id="remise">0 F CFA</span></p>
+        <p>Livraison: <span id="livraison">Offerte</span></p>
+        <p class="total">Total: <strong id="total">0 F CFA</strong></p>
         <button id="vider" type="button">Vider le panier</button>
       </aside>
     </main>

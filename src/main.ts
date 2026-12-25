@@ -2,7 +2,7 @@ import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import {estTri, formatPrix, trierProduits, } from "./outils.ts";
 import type {Tri} from "./types.ts";
-import { ajouterAuPanier, changeQuantite, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, retirerDuPanier,  codeValide, resumeCommande } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -27,6 +27,32 @@ const boutonVider = trouver<HTMLButtonElement>("#vider");
 let panier: LignePanier[] = [];
 let tri : Tri = "aucun";
 const choixTri = trouver<HTMLSelectElement>("#tri");
+
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champCode = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLElement>("#message-promo");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
+let codeApplique = "";
+
+function afficherResume(): void {
+  const resume = resumeCommande(panier, codeApplique);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent =
+    resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
+}
+
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+  codeApplique = champCode.value;
+  messagePromo.textContent = codeValide(codeApplique)
+    ? "Code TERANGA10 appliqué : 10 % de remise."
+    : "Code inconnu.";
+  afficherResume();
+});
 
 // 3. Le catalogue
 function creerCarte(produit: Produit): HTMLElement {
@@ -94,7 +120,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   moins.type = "button";
   moins.textContent = "-";
   moins.addEventListener("click", () => {
-    panier = changeQuantite(panier, ligne.produit.id, -1);
+    panier = changerQuantite(panier, ligne.produit.id, -1);
     afficherPanier();
   });
 
@@ -103,7 +129,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   plus.textContent = "+";
   plus.disabled = ligne.quantite >= ligne.produit.stock;
   plus.addEventListener("click", () => {
-    panier = changeQuantite(panier, ligne.produit.id, 1);
+    panier = changerQuantite(panier, ligne.produit.id, 1);
     afficherPanier();
   });
 
@@ -122,7 +148,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  afficherResume();
   compteur.textContent = String(nombreArticles(panier));
   messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
