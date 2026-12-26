@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import {estTri, formatPrix, trierProduits, } from "./outils.ts";
+import {estTri, formatPrix, trierProduits, panierVersTexte, texteVersPanier } from "./outils.ts";
 import type {Tri} from "./types.ts";
 import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, retirerDuPanier,  codeValide, resumeCommande } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
@@ -24,7 +24,7 @@ const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider");
 
 // 2. L'état de l'application : le contenu du panier
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem("boutique-panier"), catalogue);
 let tri : Tri = "aucun";
 const choixTri = trouver<HTMLSelectElement>("#tri");
 
@@ -153,6 +153,7 @@ function afficherPanier(): void {
   messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
   afficherCatalogue();
+  localStorage.setItem("boutique-panier", panierVersTexte(panier));
 }
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
